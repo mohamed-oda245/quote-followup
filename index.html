@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرّك متابعة عروض الأسعار</title>
+<meta name="description" content="عرض فوق حد معيّن بيتابع نفسه لحد ما العميل يرد، ويقف أول ما يوافق. قواعد ومؤقتات بس، من غير أي موديل أو مفتاح.">
+<style>
+  :root{
+    --ink:#1b1a18; --ink2:#5f5b55; --ink3:#8c867e; --line:#e6e1d9;
+    --page:#f4f1ec; --card:#fff; --teal:#0f6b62; --sand:#efe9e0; --warn:#8a5a1f; --bad:#a33;
+    --r:16px; --maxw:980px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,sans-serif;line-height:1.7}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px 16px 60px}
+  header.top{display:flex;justify-content:space-between;align-items:center;color:var(--ink3);font-size:13px}
+  h1{font-size:30px;margin:14px 0 6px;line-height:1.35}
+  .sub{color:var(--ink2);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+  .clock{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;
+    padding:8px 12px;cursor:pointer}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.ghost{background:var(--sand)}
+  button:disabled{opacity:.45;cursor:default}
+  .day{font-weight:700;margin-inline-start:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{color:var(--ink3);font-weight:600;font-size:12.5px}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+  .pill.open{background:#f6f2ea;color:var(--warn)}
+  .pill.approved{background:#e7f1ef;color:var(--teal)}
+  .pill.declined{background:#f7e9e9;color:var(--bad)}
+  .log{list-style:none;padding:0;margin:0;font-size:14px}
+  .log li{padding:7px 0;border-bottom:1px dashed var(--line)}
+  .log li:last-child{border:0}
+  .stop{color:var(--bad);font-weight:600}
+  .ok{color:var(--teal);font-weight:600}
+  .muted{color:var(--ink3);font-size:13px}
+  .tests{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px;padding:0;margin:0;list-style:none}
+  .tests li:before{content:"✓";color:var(--teal);margin-inline-end:6px}
+  @media (max-width:640px){ .tests{grid-template-columns:1fr} h1{font-size:24px} }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){ .grid2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span>the5vs · أداة مجانية</span><span>القواعد والمؤقتات بس</span></header>
+
+  <h1>محرّك متابعة عروض الأسعار</h1>
+  <p class="sub">عرض فوق حد معيّن بيتابع نفسه لحد ما العميل يرد، ويقف أول ما يوافق. مفيش موديل ومفيش مفتاح ومفيش أي حاجة بتتبعت من الصفحة دي.</p>
+
+  <div class="card">
+    <div class="clock">
+      <button class="primary" id="advance">قدّم الوقت</button>
+      <button class="ghost" id="reset">ابدأ من الأول</button>
+      <span class="day">اليوم <span class="num" id="dayNum">0</span></span>
+    </div>
+    <p class="muted" style="margin:10px 0 0">كل ضغطة بتمثّل يوم. المحرّك بيقرر لو فيه خطوة مستحقة، ويسجّلها قبل ما ترجع، فمستحيل تتبعت مرتين.</p>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>العرض</th><th>المبلغ</th><th>الحالة</th><th>اللي اتبعت</th><th>الخطوة الجاية</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:16px">سجل الحركة</h3>
+    <ul class="log" id="log"><li class="muted">لسه مفيش حاجة اتبعتت.</li></ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px;font-size:16px">الفشلتين اللي المحرّك مبني عشانهم</h3>
+    <div class="grid2">
+      <div>
+        <p style="margin:0 0 6px"><strong>إرسال مكرر في نفس اليوم</strong></p>
+        <p class="muted" style="margin:0 0 8px">جرّب تبعت تاني بعد ما الخطوة راحت.</p>
+        <button class="ghost" id="tryDup">جرّب إرسال تاني</button>
+        <p id="dupMsg" class="muted" style="margin:8px 0 0">—</p>
+      </div>
+      <div>
+        <p style="margin:0 0 6px"><strong>متابعة بعد ما العميل وافق</strong></p>
+        <p class="muted" style="margin:0 0 8px">وافق على العرض الأول، وبعدين قدّم الوقت.</p>
+        <button class="ghost" id="tryApprove">العميل وافق على SA-1001</button>
+        <p id="appMsg" class="muted" style="margin:8px 0 0">—</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:16px">الدليل: ١١ اختبار</h3>
+    <ul class="tests">
+      <li>الترتيب: رسالة بعد يوم، إيميل بعد ٣، مهمة اتصال بعد ٧</li>
+      <li>الحد بالظبط ١٥٠٠ بيتابع</li>
+      <li>أقل من الحد ما بيتبعتش أبداً</li>
+      <li>إرسال مكرر في نفس اليوم مرفوض</li>
+      <li>إعادة التشغيل ما بتكررش اللي اتبعت</li>
+      <li>الموافقة بتوقف المتابعة فوراً</li>
+      <li>الرفض بيوقفها كمان</li>
+      <li>الموافقة بين القرار والإرسال بتحترم</li>
+      <li>عرضين بيتمتابعوا مستقلين</li>
+      <li>القراءة بترجّع اللي اتبعت والجاي</li>
+      <li>مافيش خطوة قبل ميعادها</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:16px">اللي الأداة ما بتعملهوش</h3>
+    <ul class="muted" style="margin:0;padding-inline-start:18px">
+      <li>ما بتبعتش حاجة. مفيش بوابة SMS ولا بريد ولا CRM؛ دول حسابات العميل.</li>
+      <li>ما بتراعيش توقيت كل عميل. الوقت اللي بتديه هو اللي بتشتغل عليه.</li>
+      <li>ما بتعرفش إذا العميل فتح الرسالة، بس إنها اتبعتت.</li>
+      <li>ما بتكتبش نص الرسالة، دي حاجة تانية خالص.</li>
+      <li>الأرقام في المثال متألفة، مش من شغل حد.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* نفس قواعد engine.py، مكتوبة هنا عشان الصفحة تشتغل لوحدها */
+var STEPS = [
+  {name:"nudge_sms", label:"رسالة SMS", after:1},
+  {name:"followup_email", label:"إيميل متابعة", after:3},
+  {name:"call_task", label:"مهمة اتصال", after:7}
+];
+var THRESHOLD = 1500;
+
+function fresh(){
+  return {
+    day: 0,
+    quotes: [
+      {id:"SA-1001", amount:5200, status:"open", sent:{}},
+      {id:"SA-1002", amount:1499.99, status:"open", sent:{}},
+      {id:"SA-1003", amount:1500, status:"open", sent:{}},
+      {id:"SA-1004", amount:8700, status:"declined", sent:{}}
+    ],
+    log: []
+  };
+}
+var S = fresh();
+
+function isClosed(q){ return q.status === "approved" || q.status === "declined" || q.status === "expired"; }
+function due(){
+  var out = [];
+  S.quotes.forEach(function(q){
+    if (isClosed(q) || q.amount < THRESHOLD) return;
+    for (var i=0;i<STEPS.length;i++){
+      var st = STEPS[i];
+      if (q.sent[st.name]) continue;
+      if (S.day >= st.after){ out.push({q:q, st:st}); }
+      break;
+    }
+  });
+  return out;
+}
+function tick(){
+  var fired = [];
+  due().forEach(function(a){
+    var q = a.q, st = a.st;
+    if (isClosed(q) || q.sent[st.name]) return;            // إعادة فحص بعد أي تغيير
+    var key = q.id + ":" + st.name;
+    if (S.log.some(function(l){ return l.key === key; })) return;  // حماية التكرار
+    q.sent[st.name] = S.day;
+    S.log.push({key:key, day:S.day, quote:q.id, label:st.label});
+    fired.push(a);
+  });
+  return fired;
+}
+function nextStep(q){
+  if (isClosed(q) || q.amount < THRESHOLD) return null;
+  for (var i=0;i<STEPS.length;i++){ if (!q.sent[STEPS[i].name]) return STEPS[i]; }
+  return null;
+}
+function money(v){ return Number(v).toLocaleString("en-US", {maximumFractionDigits:2}); }
+
+function render(){
+  document.getElementById("dayNum").textContent = S.day;
+  var tb = document.getElementById("rows"); tb.innerHTML = "";
+  S.quotes.forEach(function(q){
+    var ns = nextStep(q);
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><span class="num">'+q.id+'</span></td>' +
+      '<td><span class="num">'+money(q.amount)+'</span></td>' +
+      '<td><span class="pill '+q.status+'">'+({open:"مفتوح",approved:"موافق",declined:"مرفوض"}[q.status])+'</span></td>' +
+      '<td>'+(Object.keys(q.sent).length ? Object.keys(q.sent).map(function(k){
+          var l = STEPS.filter(function(s){return s.name===k;})[0]; return l.label+" (يوم "+q.sent[k]+")";}).join("، ") : '<span class="muted">—</span>')+'</td>' +
+      '<td>'+(ns ? ns.label+" بعد يوم "+ns.after : '<span class="muted">—</span>')+'</td>' +
+      '<td>'+(q.status==="open" ? '<button class="ghost" data-approve="'+q.id+'">وافق</button>' : '')+'</td>';
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("[data-approve]").forEach(function(b){
+    b.addEventListener("click", function(){ approve(b.getAttribute("data-approve")); });
+  });
+  var lg = document.getElementById("log");
+  if (!S.log.length){ lg.innerHTML = '<li class="muted">لسه مفيش حاجة اتبعتت.</li>'; }
+  else {
+    lg.innerHTML = S.log.map(function(l){
+      return '<li>يوم <span class="num">'+l.day+'</span> — '+l.label+' للعرض <span class="num">'+l.quote+'</span></li>';
+    }).join("");
+  }
+}
+function approve(id){
+  var q = S.quotes.filter(function(x){return x.id===id;})[0];
+  if (!q) return;
+  q.status = "approved";
+  document.getElementById("appMsg").innerHTML = '<span class="ok">تم.</span> العرض '+id+' بقى موافق. قدّم الوقت وشوف إن مفيش أي حاجة بتتبعت له.';
+  render();
+}
+document.getElementById("advance").addEventListener("click", function(){
+  S.day += 1; tick(); render();
+});
+document.getElementById("reset").addEventListener("click", function(){
+  S = fresh();
+  document.getElementById("dupMsg").textContent = "—";
+  document.getElementById("appMsg").textContent = "—";
+  render();
+});
+document.getElementById("tryDup").addEventListener("click", function(){
+  var before = S.log.length;
+  tick();
+  var after = S.log.length;
+  document.getElementById("dupMsg").innerHTML = (after === before)
+    ? '<span class="ok">مرفوض.</span> مفيش خطوة جديدة، السجل زي ما هو: <span class="num">'+after+'</span> حركة.'
+    : '<span class="stop">اتبعت!</span> ده اللي المفروض مايحصلش.';
+});
+document.getElementById("tryApprove").addEventListener("click", function(){ approve("SA-1001"); });
+render();
+</script>
+</body>
+</html>
