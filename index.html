@@ -42,7 +42,16 @@
   .muted{color:var(--ink3);font-size:13px}
   .tests{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px;padding:0;margin:0;list-style:none}
   .tests li:before{content:"✓";color:var(--teal);margin-inline-end:6px}
-  @media (max-width:640px){ .tests{grid-template-columns:1fr} h1{font-size:24px} }
+  @media (max-width:640px){
+    .tests{grid-template-columns:1fr} h1{font-size:24px}
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+    td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:left}
+    td:before{content:attr(data-l);color:var(--ink3);font-size:12px;flex:0 0 auto}
+    td:last-child{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+    td:last-child:before{content:""}
+  }
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media (max-width:640px){ .grid2{grid-template-columns:1fr} }
 </style>
@@ -186,12 +195,12 @@ function render(){
     var ns = nextStep(q);
     var tr = document.createElement("tr");
     tr.innerHTML =
-      '<td><span class="num">'+q.id+'</span></td>' +
-      '<td><span class="num">'+money(q.amount)+'</span></td>' +
-      '<td><span class="pill '+q.status+'">'+({open:"مفتوح",approved:"موافق",declined:"مرفوض"}[q.status])+'</span></td>' +
-      '<td>'+(Object.keys(q.sent).length ? Object.keys(q.sent).map(function(k){
+      '<td data-l="العرض"><span class="num">'+q.id+'</span></td>' +
+      '<td data-l="المبلغ"><span class="num">'+money(q.amount)+'</span></td>' +
+      '<td data-l="الحالة"><span class="pill '+q.status+'">'+({open:"مفتوح",approved:"موافق",declined:"مرفوض"}[q.status])+'</span></td>' +
+      '<td data-l="اللي اتبعت">'+(Object.keys(q.sent).length ? Object.keys(q.sent).map(function(k){
           var l = STEPS.filter(function(s){return s.name===k;})[0]; return l.label+" (يوم "+q.sent[k]+")";}).join("، ") : '<span class="muted">—</span>')+'</td>' +
-      '<td>'+(ns ? ns.label+" بعد يوم "+ns.after : '<span class="muted">—</span>')+'</td>' +
+      '<td data-l="الخطوة الجاية">'+(ns ? ns.label+" بعد يوم "+ns.after : '<span class="muted">—</span>')+'</td>' +
       '<td>'+(q.status==="open" ? '<button class="ghost" data-approve="'+q.id+'">وافق</button>' : '')+'</td>';
     tb.appendChild(tr);
   });
