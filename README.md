@@ -38,3 +38,7 @@ Step order, the threshold boundary at exactly 1500, below-threshold never chased
 - The numbers in the demo are invented and labelled as invented on the page.
 
 Built for the clinic lane first, where a treatment plan above a threshold is exactly the quote nobody chases.
+
+## Licence
+
+MIT, Copyright (c) 2026 Mohamed Ouda. See `LICENSE`.
