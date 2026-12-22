@@ -7,8 +7,8 @@
 <meta name="description" content="عرض فوق حد معيّن بيتابع نفسه لحد ما العميل يرد، ويقف أول ما يوافق. قواعد ومؤقتات بس، من غير أي موديل أو مفتاح.">
 <style>
   :root{
-    --ink:#1b1a18; --ink2:#5f5b55; --ink3:#8c867e; --line:#e6e1d9;
-    --page:#f4f1ec; --card:#fff; --teal:#0f6b62; --sand:#efe9e0; --warn:#8a5a1f; --bad:#a33;
+    --ink:#1b1a18; --ink2:#5f5b55; --ink3:#6f6a63; --line:#e6e1d9;
+    --page:#f6f6f5; --card:#fff; --teal:#0f6b62; --sand:#efe9e0; --warn:#8a5a1f; --bad:#a33;
     --r:16px; --maxw:980px;
   }
   *{box-sizing:border-box}
@@ -40,6 +40,8 @@
   .stop{color:var(--bad);font-weight:600}
   .ok{color:var(--teal);font-weight:600}
   .muted{color:var(--ink3);font-size:13px}
+  .card p{max-width:72ch}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .tests{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px;padding:0;margin:0;list-style:none}
   .tests li:before{content:"✓";color:var(--teal);margin-inline-end:6px}
   @media (max-width:640px){
@@ -57,7 +59,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <header class="top"><span>the5vs · أداة مجانية</span><span>القواعد والمؤقتات بس</span></header>
 
   <h1>محرّك متابعة عروض الأسعار</h1>
@@ -74,18 +76,18 @@
 
   <div class="card">
     <table>
-      <thead><tr><th>العرض</th><th>المبلغ</th><th>الحالة</th><th>اللي اتبعت</th><th>الخطوة الجاية</th><th></th></tr></thead>
+      <thead><tr><th scope="col">العرض</th><th scope="col">المبلغ</th><th scope="col">الحالة</th><th scope="col">اللي اتبعت</th><th scope="col">الخطوة الجاية</th><th scope="col"><span class="sr">إجراء</span></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
 
   <div class="card">
-    <h3 style="margin:0 0 8px;font-size:16px">سجل الحركة</h3>
+    <h2 style="margin:0 0 8px;font-size:16px">سجل الحركة</h2>
     <ul class="log" id="log"><li class="muted">لسه مفيش حاجة اتبعتت.</li></ul>
   </div>
 
   <div class="card">
-    <h3 style="margin:0 0 10px;font-size:16px">الفشلتين اللي المحرّك مبني عشانهم</h3>
+    <h2 style="margin:0 0 10px;font-size:16px">الفشلتين اللي المحرّك مبني عشانهم</h2>
     <div class="grid2">
       <div>
         <p style="margin:0 0 6px"><strong>إرسال مكرر في نفس اليوم</strong></p>
@@ -103,7 +105,7 @@
   </div>
 
   <div class="card">
-    <h3 style="margin:0 0 8px;font-size:16px">الدليل: ١١ اختبار</h3>
+    <h2 style="margin:0 0 8px;font-size:16px">الدليل: ١١ اختبار</h2>
     <ul class="tests">
       <li>الترتيب: رسالة بعد يوم، إيميل بعد ٣، مهمة اتصال بعد ٧</li>
       <li>الحد بالظبط ١٥٠٠ بيتابع</li>
@@ -120,7 +122,7 @@
   </div>
 
   <div class="card">
-    <h3 style="margin:0 0 8px;font-size:16px">اللي الأداة ما بتعملهوش</h3>
+    <h2 style="margin:0 0 8px;font-size:16px">اللي الأداة ما بتعملهوش</h2>
     <ul class="muted" style="margin:0;padding-inline-start:18px">
       <li>ما بتبعتش حاجة. مفيش بوابة SMS ولا بريد ولا CRM؛ دول حسابات العميل.</li>
       <li>ما بتراعيش توقيت كل عميل. الوقت اللي بتديه هو اللي بتشتغل عليه.</li>
@@ -129,7 +131,7 @@
       <li>الأرقام في المثال متألفة، مش من شغل حد.</li>
     </ul>
   </div>
-</div>
+</main>
 
 <script>
 /* نفس قواعد engine.py، مكتوبة هنا عشان الصفحة تشتغل لوحدها */
