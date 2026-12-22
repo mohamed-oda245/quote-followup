@@ -4,6 +4,8 @@ Chase a quote until the customer answers, then stop. Rules and timers only: no m
 
 **Demo:** https://mohamed-oda245.github.io/quote-followup/ press the buttons and watch the rules fire. The page runs the same rules as the Python engine, on invented numbers.
 
+![The demo page with four quotes and the chase buttons](quote-followup-demo.png)
+
 **The engine:** `engine.py`, standard library only. It decides what to send and when; it does not send anything itself, because the sending side is where the failures below actually happen.
 
 ## Rules
