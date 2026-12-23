@@ -1,5 +1,7 @@
 # Quote follow-up engine
 
+[![tests](https://github.com/mohamed-oda245/quote-followup/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamed-oda245/quote-followup/actions/workflows/tests.yml)
+
 Chase a quote until the customer answers, then stop. Rules and timers only: no model, no key, no network, nothing to buy.
 
 **Demo:** https://mohamed-oda245.github.io/quote-followup/ press the buttons and watch the rules fire. The page runs the same rules as the Python engine, on invented numbers.
@@ -30,6 +32,8 @@ python3 -m unittest test_engine -v     # 11 tests, all passing
 ```
 
 Step order, the threshold boundary at exactly 1500, below-threshold never chased, same-day double tick, restart persistence, approval mid-flight, decline, two quotes chased independently, the readback, and nothing sent before its time.
+
+`.github/workflows/tests.yml` runs them on every push. The suite was shown to fail before the badge went up: removing the below-threshold guard from `engine.py` made a quote at 1499.99 get a nudge, and `test_engine` failed on exactly that case.
 
 ## What it does not do
 
